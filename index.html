@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Trivia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .screen {
+            width: 100%;
+            max-width: 580px;
+            text-align: center;
+        }
+
+        .screen.hidden {
+            display: none !important;
+        }
+
+        /* ─── START SCREEN ─── */
+        #start-screen .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        #start-screen h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #f59e0b;
+            margin-bottom: 14px;
+            letter-spacing: -0.5px;
+        }
+
+        #start-screen p {
+            color: #94a3b8;
+            font-size: 1.05rem;
+            max-width: 420px;
+            margin: 0 auto 36px;
+            line-height: 1.6;
+        }
+
+        /* ─── BUTTONS ─── */
+        button {
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 15px 44px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 24px rgba(245, 158, 11, 0.5);
+        }
+
+        /* ─── GAME HEADER ─── */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #f1f5f9;
+        }
+
+        .streak-value {
+            color: #f59e0b;
+        }
+
+        .streak-value.pulse {
+            animation: pulse 0.45s ease;
+        }
+
+        @keyframes pulse {
+            0%   { transform: scale(1); }
+            50%  { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+
+        /* ─── PROGRESS BAR ─── */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        /* ─── QUESTION CARD ─── */
+        .question-card {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 32px 26px 28px;
+            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-number {
+            font-size: 0.78rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        #question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1.55;
+            margin-bottom: 26px;
+        }
+
+        /* ─── OPTIONS ─── */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #0f172a;
+            border: 2px solid #334155;
+            color: #cbd5e1;
+            padding: 13px 16px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 0.98rem;
+            font-weight: 500;
+            transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.12s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #f59e0b;
+            color: #f1f5f9;
+            transform: translateX(3px);
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+
+        .option-letter {
+            background: #1e293b;
+            color: #94a3b8;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        /* Correct / Incorrect states */
+        .option-btn.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+        }
+
+        .option-btn.correct .option-letter {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .option-btn.incorrect {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .option-btn.incorrect .option-letter {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            transform: none;
+        }
+
+        .option-btn:disabled:not(.correct):not(.incorrect) {
+            opacity: 0.45;
+        }
+
+        /* ─── FEEDBACK ─── */
+        .feedback {
+            margin-top: 18px;
+            font-weight: 600;
+            font-size: 0.93rem;
+            min-height: 22px;
+        }
+
+        .feedback.correct-msg { color: #10b981; }
+        .feedback.incorrect-msg { color: #ef4444; }
+
+        /* ─── NEXT BUTTON ─── */
+        .next-btn-wrapper {
+            margin-top: 18px;
+            min-height: 48px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #next-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            padding: 11px 38px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+
+        #next-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* ─── RESULTS SCREEN ─── */
+        #results-screen .icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        #results-screen h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #f59e0b;
+            margin-bottom: 6px;
+        }
+
+        .rating-text {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .results-card {
+            background: #1e293b;
+            border-radius: 18px;
+            padding: 8px 24px 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .result-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #f1f5f9;
+        }
+
+        .result-value.highlight {
+            color: #f59e0b;
+        }
+
+        /* Rating bar */
+        .rating-bar {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 4px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .rating-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* ─── BONUS TOAST ─── */
+        .bonus-toast {
+            position: fixed;
+            top: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            padding: 10px 26px;
+            border-radius: 24px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: 0 4px 18px rgba(245, 158, 11, 0.4);
+        }
+
+        .bonus-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+                align-items: flex-start;
+                padding-top: 36px;
+            }
+            .question-card {
+                padding: 24px 18px 22px;
+            }
+            #question-text {
+                font-size: 1.12rem;
+            }
+            .results-card {
+                padding: 8px 18px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── START SCREEN ─── -->
+<div id="start-screen" class="screen">
+    <div class="icon">🏆</div>
+    <h1>Sports Trivia</h1>
+    <p>Test your sports knowledge across football, soccer, tennis, and more. Build a streak to earn bonus points!</p>
+    <button class="btn-primary" id="start-btn">Start Game</button>
+</div>
+
+<!-- ─── GAME SCREEN ─── -->
+<div id="game-screen" class="screen hidden">
+    <div class="game-header">
+        <div class="stat">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="score-display">0</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Streak</span>
+            <span class="stat-value streak-value" id="streak-display">🔥 0</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Question</span>
+            <span class="stat-value" id="progress-display">1 / 15</span>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="question-card">
+        <div class="question-number" id="question-number">Question 1</div>
+        <h2 id="question-text"></h2>
+        <div class="options" id="options-container"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="next-btn-wrapper">
+            <button id="next-btn">Next →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ─── RESULTS SCREEN ─── -->
+<div id="results-screen" class="screen hidden">
+    <div class="icon">🏅</div>
+    <h1>Game Over!</h1>
+    <p class="rating-text" id="rating-text">Nice job!</p>
+
+    <div class="results-card">
+        <div class="result-row">
+            <span class="result-label">Final Score</span>
+            <span class="result-value highlight" id="final-score">0</span>
+        </div>
+        <div class="result-row">
+            <span class="result-label">Best Streak</span>
+            <span class="result-value" id="best-streak">🔥 0</span>
+        </div>
+        <div class="result-row">
+            <span class="result-label">Correct Answers</span>
+            <span class="result-value" id="correct-count">0 / 15</span>
+        </div>
+        <div class="result-row">
+            <span class="result-label">Accuracy</span>
+            <span class="result-value" id="accuracy">0%</span>
+        </div>
+    </div>
+
+    <div class="rating-bar">
+        <div class="rating-fill" id="rating-fill"></div>
+    </div>
+
+    <button class="btn-primary" id="play-again-btn">Play Again</button>
+</div>
+
+<!-- ─── BONUS TOAST ─── -->
+<div class="bonus-toast" id="bonus-toast"></div>
+
+<script>
+// ─── QUESTIONS ─────────────────────────────────────────────
+const questionsData = [
+    {
+        question: "Which country has won the most FIFA World Cups?",
+        options: ["Germany", "Brazil", "Italy", "Argentina"],
+        answer: "Brazil"
+    },
+    {
+        question: "How many players are on the court per side in a volleyball match?",
+        options: ["5", "6", "7", "8"],
+        answer: "6"
+    },
+    {
+        question: "Which NFL quarterback holds the record for the most career touchdown passes?",
+        options: ["Joe Montana", "Peyton Manning", "Tom Brady", "Brett Favre"],
+        answer: "Tom Brady"
+    },
+    {
+        question: "How many holes are played in a standard round of golf?",
+        options: ["9", "12", "18", "36"],
+        answer: "18"
+    },
+    {
+        question: "Which country has won the most all-time Olympic gold medals?",
+        options: ["USA", "China", "Russia", "Great Britain"],
+        answer: "USA"
+    },
+    {
+        question: "How long is a standard soccer match in minutes?",
+        options: ["60", "75", "90", "120"],
+        answer: "90"
+    },
+    {
+        question: "How long is an Olympic swimming pool in meters?",
+        options: ["25", "50", "75", "100"],
+        answer: "50"
+    },
+    {
+        question: "Which sport is believed to have originated in Scotland?",
+        options: ["Tennis", "Golf", "Rugby", "Cricket"],
+        answer: "Golf"
+    },
+    {
+        question: "How many strikes does it take to strike out a batter in baseball?",
+        options: ["2", "3", "4", "5"],
+        answer: "3"
+    },
+    {
+        question: "Which team won the very first Super Bowl?",
+        options: ["Dallas Cowboys", "Miami Dolphins", "Green Bay Packers", "Pittsburgh Steelers"],
+        answer: "Green Bay Packers"
+    },
+    {
+        question: "How many frames are in a standard game of bowling?",
+        options: ["8", "9", "10", "12"],
+        answer: "10"
+    },
+    {
+        question: "How many points is a touchdown worth in American football?",
+        options: ["4", "5", "6", "7"],
+        answer: "6"
+    },
+    {
+        question: "How many players does each side have on the field at a time in baseball?",
+        options: ["8", "9", "10", "11"],
+        answer: "9"
+    },
+    {
+        question: "What is the height of a basketball hoop from the ground in feet?",
+        options: ["8", "9", "10", "11"],
+        answer: "10"
+    },
+    {
+        question: "In tennis, what is the score that comes after deuce?",
+        options: ["Game", "Love", "Advantage", "Set"],
+        answer: "Advantage"
+    }
+];
+
+// ─── STATE ─────────────────────────────────────────────────
+let questions     = [];
+let currentIndex  = 0;
+let score         = 0;
+let streak        = 0;
+let bestStreak    = 0;
+let correctCount  = 0;
+let answered      = false;
+
+// ─── DOM REFS ──────────────────────────────────────────────
+const startScreen      = document.getElementById('start-screen');
+const gameScreen       = document.getElementById('game-screen');
+const resultsScreen    = document.getElementById('results-screen');
+const scoreDisplay     = document.getElementById('score-display');
+const streakDisplay    = document.getElementById('streak-display');
+const progressDisplay  = document.getElementById('progress-display');
+const progressFill     = document.getElementById('progress-fill');
+const questionNumber   = document.getElementById('question-number');
+const questionText     = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const feedbackEl       = document.getElementById('feedback');
+const nextBtn          = document.getElementById('next-btn');
+const bonusToast       = document.getElementById('bonus-toast');
+const finalScoreEl     = document.getElementById('final-score');
+const bestStreakEl     = document.getElementById('best-streak');
+const correctCountEl   = document.getElementById('correct-count');
+const accuracyEl       = document.getElementById('accuracy');
+const ratingTextEl     = document.getElementById('rating-text');
+const ratingFillEl     = document.getElementById('rating-fill');
+
+// ─── HELPERS ───────────────────────────────────────────────
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function showToast(msg) {
+    bonusToast.textContent = msg;
+    bonusToast.classList.add('show');
+    setTimeout(() => bonusToast.classList.remove('show'), 1300);
+}
+
+// ─── GAME FLOW ─────────────────────────────────────────────
+function startGame() {
+    questions    = shuffle(questionsData).map(q => ({ ...q, options: shuffle(q.options) }));
+    currentIndex = 0;
+    score        = 0;
+    streak       = 0;
+    bestStreak   = 0;
+    correctCount = 0;
+
+    startScreen.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+
+    updateHeader();
+    loadQuestion();
+}
+
+function updateHeader() {
+    scoreDisplay.textContent    = score;
+    streakDisplay.textContent   = '🔥 ' + streak;
+    progressDisplay.textContent = (currentIndex + 1) + ' / 15';
+    progressFill.style.width    = (currentIndex / 15 * 100) + '%';
+}
+
+function loadQuestion() {
+    answered = false;
+    const q  = questions[currentIndex];
+
+    questionNumber.textContent = 'Question ' + (currentIndex + 1);
+    questionText.textContent   = q.question;
+    feedbackEl.textContent     = '';
+    feedbackEl.className       = 'feedback';
+    nextBtn.classList.remove('visible');
+    optionsContainer.innerHTML = '';
+
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => handleAnswer(opt, btn, q.answer));
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function handleAnswer(chosen, chosenBtn, correctAnswer) {
+    if (answered) return;
+    answered = true;
+
+    const allBtns = optionsContainer.querySelectorAll('.option-btn');
+    allBtns.forEach(btn => btn.disabled = true);
+
+    if (chosen === correctAnswer) {
+        chosenBtn.classList.add('correct');
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+
+        const bonus  = (streak - 1) * 50;   // 0 on first correct, +50 each after
+        const earned = 100 + bonus;
+        score       += earned;
+        correctCount++;
+
+        if (bonus > 0) {
+            showToast('+' + earned + ' (🔥 Streak Bonus!)');
+        }
+
+        feedbackEl.textContent = 'Correct! +' + earned + ' points';
+        feedbackEl.className   = 'feedback correct-msg';
+
+        // Pulse the streak number
+        streakDisplay.classList.remove('pulse');
+        void streakDisplay.offsetWidth;          // force reflow to re-trigger
+        streakDisplay.classList.add('pulse');
+
+    } else {
+        chosenBtn.classList.add('incorrect');
+
+        // Highlight the actual correct answer
+        allBtns.forEach(btn => {
+            if (btn.querySelector('span:last-child').textContent === correctAnswer) {
+                btn.classList.add('correct');
+            }
+        });
+
+        streak = 0;
+        feedbackEl.textContent = 'Incorrect — the answer was ' + correctAnswer;
+        feedbackEl.className   = 'feedback incorrect-msg';
+    }
+
+    updateHeader();
+
+    setTimeout(() => { nextBtn.classList.add('visible'); }, 650);
+}
+
+function nextQuestion() {
+    currentIndex++;
+    if (currentIndex >= questions.length) {
+        showResults();
+    } else {
+        updateHeader();
+        loadQuestion();
+    }
+}
+
+function showResults() {
+    gameScreen.classList.add('hidden');
+    resultsScreen.classList.remove('hidden');
+
+    const accuracy = Math.round((correctCount / questions.length) * 100);
+
+    finalScoreEl.textContent   = score;
+    bestStreakEl.textContent    = '🔥 ' + bestStreak;
+    correctCountEl.textContent = correctCount + ' / ' + questions.length;
+    accuracyEl.textContent     = accuracy + '%';
+
+    // Pick rating tier
+    let barColor, ratingMsg;
+    if      (accuracy >= 90) { barColor = '#f59e0b'; ratingMsg = 'All-Star Performance!';        }
+    else if (accuracy >= 70) { barColor = '#10b981'; ratingMsg = 'Great Job, Champion!';         }
+    else if (accuracy >= 50) { barColor = '#3b82f6'; ratingMsg = 'Not Bad — Keep Training!';    }
+    else                     { barColor = '#ef4444'; ratingMsg = 'Rookie Season — Try Again!';  }
+
+    ratingTextEl.textContent   = ratingMsg;
+    ratingFillEl.style.background = barColor;
+
+    // Animate bar: reset → next frame → fill
+    ratingFillEl.style.width = '0%';
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            ratingFillEl.style.width = accuracy + '%';
+        });
+    });
+}
+
+// ─── EVENT LISTENERS ───────────────────────────────────────
+document.getElementById('start-btn').addEventListener('click', startGame);
+nextBtn.addEventListener('click', nextQuestion);
+document.getElementById('play-again-btn').addEventListener('click', startGame);
+</script>
+
+</body>
+</html>
